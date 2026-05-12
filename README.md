@@ -18,5 +18,4 @@ Tech Stack:
 * JavaScript
 * Machine Learning
 * JSON
-
-Demo Video: https://drive.google.com/file/d/1Z-seh8MSplsQSW1QufSeJgwiIE-373B4/view?usp=drivesdk
+Demo Video:https://drive.google.com/file/d/1wGLdQqM3AMmE4axAByRi-JmTFVJeUXpL/view?usp=drivesdk
