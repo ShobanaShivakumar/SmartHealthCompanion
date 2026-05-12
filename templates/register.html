@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Health Companion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #020b2a, #03163b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        
+        .register-container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .register-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 234, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px 30px 20px 30px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .register-header {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .register-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00eaff, #007bff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+            box-shadow: 0 0 10px rgba(0, 234, 255, 0.6);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        .register-title {
+            color: #00eaff;
+            margin: 8px 0 2px;
+            font-size: 1.4em;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 234, 255, 0.5);
+        }
+        
+        .register-subtitle {
+            color: #00eaff;
+            font-size: 0.8em;
+            line-height: 1.3;
+            text-shadow: 0 0 5px rgba(0, 234, 255, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #00eaff;
+            margin-bottom: 4px;
+            font-weight: 600;
+            font-size: 0.8em;
+            text-shadow: 0 0 5px rgba(0, 234, 255, 0.4);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 234, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        .form-input:focus {
+            border-color: #00eaff;
+            box-shadow: 0 0 8px rgba(0, 234, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-input::placeholder {
+            color: #b8d1ff;
+            opacity: 0.8;
+        }
+        
+        select.form-input {
+            color: white;
+        }
+        
+        select.form-input option {
+            background: #020b2a;
+            color: white;
+        }
+        
+        .form-actions {
+            grid-column: 1 / -1;
+            margin-top: 2px;
+        }
+        
+        .register-btn {
+            width: 100%;
+            padding: 9px;
+            background: linear-gradient(135deg, #00eaff, #007bff);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(0, 234, 255, 0.4);
+        }
+        
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 234, 255, 0.6);
+        }
+        
+        .login-section {
+            grid-column: 1 / -1;
+            margin-top: 5px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .login-text {
+            color: #00eaff;
+            margin-bottom: 8px;
+            font-size: 0.8em;
+            text-shadow: 0 0 5px rgba(0, 234, 255, 0.3);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 8px;
+            background: transparent;
+            color: #00eaff;
+            border: 2px solid #00eaff;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .login-btn:hover {
+            background: rgba(0, 234, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 234, 255, 0.3);
+        }
+        
+        .error-message {
+            background: rgba(255, 68, 68, 0.15);
+            border: 1px solid #ff4444;
+            border-radius: 6px;
+            padding: 7px 9px;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            text-align: center;
+            font-size: 0.75em;
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+        
+        .error-message i {
+            margin-right: 4px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .register-card {
+                grid-template-columns: 1fr;
+                padding: 20px 18px 15px 18px;
+                gap: 12px;
+            }
+            
+            .register-avatar {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+            
+            .register-title {
+                font-size: 1.3em;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .register-card {
+                padding: 15px 12px 12px 12px;
+            }
+            
+            .register-title {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <!-- Header -->
+            <div class="register-header">
+                <div class="register-avatar">
+                    👨‍⚕️
+                </div>
+                <h1 class="register-title">Create Account</h1>
+                <p class="register-subtitle">Join Smart Health Companion today</p>
+            </div>
+            
+            <!-- Error Message -->
+            {% if error %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+            {% endif %}
+            
+            <!-- Registration Form -->
+            <form method="POST" action="/register">
+                <!-- Left Column -->
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="name" name="name" class="form-input" 
+                               placeholder="Enter your username" required 
+                               value="{{ request.form.name if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               placeholder="Enter your email" required 
+                               value="{{ request.form.email if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" name="password" class="form-input" 
+                               placeholder="Create a password" required>
+                    </div>
+                </div>
+                
+                <!-- Right Column -->
+                <div class="form-column">
+                    <div class="form-group">
+                        <label for="age"><i class="fas fa-calendar-alt"></i> Age</label>
+                        <input type="number" id="age" name="age" class="form-input" 
+                               placeholder="Enter your age" min="1" max="120"
+                               value="{{ request.form.age if request.form }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender"><i class="fas fa-venus-mars"></i> Gender</label>
+                        <select id="gender" name="gender" class="form-input" required>
+                            <option value="">Select Gender</option>
+                            <option value="male" {% if request.form.gender == 'male' %}selected{% endif %}>Male</option>
+                            <option value="female" {% if request.form.gender == 'female' %}selected{% endif %}>Female</option>
+                            <option value="other" {% if request.form.gender == 'other' %}selected{% endif %}>Other</option>
+                            <option value="prefer_not_to_say" {% if request.form.gender == 'prefer_not_to_say' %}selected{% endif %}>Prefer not to say</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password"><i class="fas fa-lock"></i> Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-input" 
+                               placeholder="Confirm your password" required>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="register-btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Login Section -->
+            <div class="login-section">
+                <p class="login-text">Already have an account?</p>
+                <a href="/login" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login here
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-focus on name input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('name').focus();
+        });
+        
+        // Password confirmation validation
+        document.getElementById('confirm_password').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                this.style.borderColor = '#ff4444';
+                this.style.boxShadow = '0 0 4px rgba(255, 68, 68, 0.3)';
+            } else {
+                this.style.borderColor = 'rgba(0, 234, 255, 0.3)';
+                this.style.boxShadow = 'none';
+            }
+        });
+        
+        // Enhanced input interactions
+        const inputs = document.querySelectorAll('.form-input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.style.borderColor = '#00eaff';
+                this.style.boxShadow = '0 0 6px rgba(0, 234, 255, 0.4)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.style.borderColor = 'rgba(0, 234, 255, 0.3)';
+                this.style.boxShadow = 'none';
+            });
+        });
+        
+        // Form submission loading state
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function() {
+            const btn = this.querySelector('.register-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

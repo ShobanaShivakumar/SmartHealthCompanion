@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-chart-bar me-2"></i>Health Analytics
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-primary">This Month</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Last Month</button>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-bed fa-2x text-primary mb-2"></i>
+                <h5>Avg Sleep</h5>
+                <h3>{{ "%.1f"|format(stats.avg_sleep) }}h</h3>
+                <small class="text-muted">per night</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-tint fa-2x text-info mb-2"></i>
+                <h5>Avg Water</h5>
+                <h3>{{ "%.1f"|format(stats.avg_water) }}L</h3>
+                <small class="text-muted">daily</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-walking fa-2x text-success mb-2"></i>
+                <h5>Avg Steps</h5>
+                <h3>{{ "%.0f"|format(stats.avg_steps) }}</h3>
+                <small class="text-muted">per day</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-fire fa-2x text-warning mb-2"></i>
+                <h5>Total Exercise</h5>
+                <h3>{{ stats.total_exercise }}m</h3>
+                <small class="text-muted">this month</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Charts -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Progress</h5>
+                <canvas id="monthlyChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Health Distribution</h5>
+                <canvas id="distributionChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Health Data Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Health Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Sleep</th>
+                                <th>Water</th>
+                                <th>Steps</th>
+                                <th>Exercise</th>
+                                <th>Mood</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in monthly_data[-10:] %}
+                            <tr>
+                                <td>{{ data.date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ data.sleep_hours or 0 }}h</td>
+                                <td>{{ data.water_intake or 0 }}L</td>
+                                <td>{{ data.steps or 0 }}</td>
+                                <td>{{ data.exercise_minutes or 0 }}m</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if data.mood in ['excellent','good'] else 'warning' if data.mood == 'fair' else 'secondary' }}">
+                                        {{ data.mood or 'Not set' }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Monthly Progress Chart
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    const monthlyChart = new Chart(monthlyCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [
+                {
+                    label: 'Sleep Hours',
+                    data: [7.2, 6.8, 7.5, 7.1],
+                    backgroundColor: '#4361ee'
+                },
+                {
+                    label: 'Water (L)',
+                    data: [1.8, 2.1, 1.9, 2.2],
+                    backgroundColor: '#4cc9f0'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Distribution Chart
+    const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+    const distributionChart = new Chart(distributionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Excellent', 'Good', 'Fair', 'Poor'],
+            datasets: [{
+                data: [12, 8, 5, 2],
+                backgroundColor: [
+                    '#38b000',
+                    '#4cc9f0',
+                    '#ffd166',
+                    '#ef476f'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Analysis - Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    {% include 'navbar.html' %}
+    
+    <!-- Rest of your symptom analysis content -->
+    <nav class="navbar">
+        <div class="nav-brand">🩺 Symptom Analysis</div>
+        <div class="nav-links">
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="/ask_sofia"><i class="fas fa-robot"></i> Ask Sofia</a>
+            <a href="/ambulance_map"><i class="fas fa-ambulance"></i> Emergency</a>
+        </div>
+    </nav>
+
+    <div class="form-container glass-card">
+        <h2><i class="fas fa-stethoscope"></i> Describe Your Symptoms</h2>
+        <p class="subtitle">Enter your symptoms in plain English for AI analysis</p>
+        
+        <form id="symptomForm">
+            <div class="form-group">
+                <textarea id="symptoms" placeholder="Example: I have headache, fever, and feeling tired. Started this morning after breakfast..." rows="5"></textarea>
+            </div>
+            <button type="button" class="btn analyze-btn" onclick="analyzeSymptoms()">
+                <i class="fas fa-brain"></i> Analyze Symptoms
+            </button>
+        </form>
+
+        <!-- Loading Animation -->
+        <div id="loadingSection" class="loading-analysis" style="display: none;">
+            <div class="sofia-avatar" style="margin: 0 auto 20px;"></div>
+            <h3 style="color: #00eaff;">Sofia is analyzing your symptoms...</h3>
+            <p>Using AI to understand your health concerns</p>
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Enhanced Results Section -->
+        <div id="result" class="glass-card" style="display: none; margin-top: 30px;">
+            <div class="result-header">
+                <h3><i class="fas fa-diagnoses"></i> AI Symptom Analysis Result</h3>
+                <div class="severity-badge" id="severityBadge">Low</div>
+            </div>
+            
+            <div class="result-grid">
+                <div class="result-card primary">
+                    <h4>Primary Condition</h4>
+                    <p id="condition" class="condition-text">Loading...</p>
+                </div>
+                
+                <div class="result-card wellness">
+                    <h4>Wellness Score</h4>
+                    <div class="wellness-display">
+                        <span id="wellnessScore" class="score-value">--</span>
+                        <span class="score-label">/100</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card full-width">
+                <h4><i class="fas fa-lightbulb"></i> Recommended Action</h4>
+                <p id="advice" class="advice-text">Loading analysis...</p>
+                <p id="recommendation" class="recommendation-text"></p>
+            </div>
+            
+            <div class="result-card full-width">
+                <h4><i class="fas fa-search"></i> Symptom Insights</h4>
+                <ul id="symptomInsights" class="insights-list">
+                    <li>Analyzing your symptoms...</li>
+                </ul>
+            </div>
+            
+            <div class="result-details">
+                <div class="detail-item">
+                    <span class="detail-label">Confidence:</span>
+                    <span id="confidence" class="detail-value">--%</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Severity:</span>
+                    <span id="severity" class="detail-value">--</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Detected Symptoms:</span>
+                    <span id="detectedSymptoms" class="detail-value">--</span>
+                </div>
+            </div>
+            
+            <!-- Emergency Action Section -->
+            <div id="emergencySection" class="emergency-alert" style="display: none;">
+                <div class="emergency-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>🚨 IMMEDIATE ACTION REQUIRED</h4>
+                </div>
+                <p id="emergencyAdvice"></p>
+                <div class="emergency-buttons">
+                    <button class="btn emergency-btn" onclick="callAmbulance()">
+                        <i class="fas fa-ambulance"></i>
+                        Call Emergency (108)
+                    </button>
+                    <button class="btn emergency-btn" onclick="location.href='/ambulance_map'">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Find Nearest Hospital
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Main analysis function - FIXED VERSION
+        async function analyzeSymptoms() {
+            console.log("🔍 Analyze button clicked!"); // Debug log
+            
+            const symptomText = document.getElementById('symptoms').value.trim();
+            
+            if (!symptomText) {
+                alert('Please describe your symptoms for analysis.');
+                return;
+            }
+
+            // Show loading, hide previous results
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            
+            console.log("Sending symptoms to backend:", symptomText); // Debug log
+
+            try {
+                const response = await fetch('/analyze_symptoms', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        symptoms: symptomText
+                    })
+                });
+
+                console.log("Response status:", response.status); // Debug log
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log("Received data:", data); // Debug log
+
+                // Hide loading
+                document.getElementById('loadingSection').style.display = 'none';
+                
+                // Display results
+                displayResults(data);
+
+            } catch (error) {
+                console.error('Error analyzing symptoms:', error);
+                
+                // Hide loading
+                document.getElementById('loadingSection').style.display = 'none';
+                
+                // Show error message
+                document.getElementById('result').style.display = 'block';
+                document.getElementById('condition').textContent = 'Analysis Error';
+                document.getElementById('advice').textContent = 'Sorry, there was an error analyzing your symptoms. Please try again.';
+                document.getElementById('wellnessScore').textContent = '--';
+                document.getElementById('confidence').textContent = '0%';
+                
+                alert('Error analyzing symptoms. Please check your connection and try again.');
+            }
+        }
+
+        function displayResults(data) {
+            // Update all result fields
+            document.getElementById('condition').textContent = data.condition;
+            document.getElementById('advice').textContent = data.advice;
+            document.getElementById('wellnessScore').textContent = data.wellness_score;
+            document.getElementById('confidence').textContent = data.confidence || '75%';
+            document.getElementById('severity').textContent = data.severity;
+            document.getElementById('recommendation').textContent = data.recommendation || 'Monitor symptoms';
+            
+            // Update severity badge
+            const severityBadge = document.getElementById('severityBadge');
+            severityBadge.textContent = data.severity;
+            severityBadge.className = 'severity-badge ' + data.severity;
+            
+            // Update detected symptoms
+            if (data.detected_symptoms && data.detected_symptoms.length > 0) {
+                document.getElementById('detectedSymptoms').textContent = data.detected_symptoms.join(', ');
+            } else {
+                document.getElementById('detectedSymptoms').textContent = 'General symptoms';
+            }
+            
+            // Update symptom insights
+            const insightsList = document.getElementById('symptomInsights');
+            insightsList.innerHTML = '';
+            if (data.symptom_insights && data.symptom_insights.length > 0) {
+                data.symptom_insights.forEach(insight => {
+                    const li = document.createElement('li');
+                    li.textContent = insight;
+                    insightsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'No specific insights available for these symptoms.';
+                insightsList.appendChild(li);
+            }
+            
+            // Show/hide emergency section
+            const emergencySection = document.getElementById('emergencySection');
+            if (data.severity === 'critical' || data.severity === 'high') {
+                emergencySection.style.display = 'block';
+                document.getElementById('emergencyAdvice').textContent = data.advice;
+            } else {
+                emergencySection.style.display = 'none';
+            }
+            
+            // Show results
+            document.getElementById('result').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('result').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            // Speak results for critical conditions
+            if (data.severity === 'critical') {
+                speakText(`Emergency: ${data.condition}. ${data.advice}`);
+            }
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.rate = 0.9;
+                speech.pitch = 1;
+                speech.volume = 1;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        function callAmbulance() {
+            if (confirm('Call emergency ambulance (108)?')) {
+                window.open('tel:108');
+            }
+        }
+
+        // Enter key support for textarea
+        document.getElementById('symptoms').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                analyzeSymptoms();
+            }
+        });
+
+        // Test function to check if backend is reachable
+        async function testBackend() {
+            try {
+                const response = await fetch('/analyze_symptoms', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({symptoms: 'test'})
+                });
+                console.log('Backend test response:', response.status);
+            } catch (error) {
+                console.error('Backend test failed:', error);
+            }
+        }
+
+        // Test backend on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Symptom Analysis page loaded');
+            // testBackend(); // Uncomment to test backend connection
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!-- templates/navbar.html -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-heart-pulse"></i> Smart Health Companion
+    </div>
+    <div class="nav-links">
+        <a href="/"><i class="fas fa-home"></i> Home</a>
+        <a href="/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="/ask_sofia"><i class="fas fa-robot"></i> Ask Sofia</a>
+        <a href="/symptom_analysis"><i class="fas fa-stethoscope"></i> Symptom Check</a>
+        <a href="/ambulance_map"><i class="fas fa-ambulance"></i> Emergency</a>
+        <a href="/health_tracker"><i class="fas fa-heartbeat"></i> Health Tracker</a>
+        <a href="/medication"><i class="fas fa-pills"></i> Medication</a>
+        {% if session.get('user') %}
+            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        {% else %}
+            <a href="/login"><i class="fas fa-sign-in-alt"></i> Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<script>
+function toggleMobileMenu() {
+    alert('Mobile menu would open here - simple version for now');
+}
+</script>

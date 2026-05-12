@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Dashboard - Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+     {% include 'navbar.html' %}
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-heart-pulse"></i> Health Dashboard
+        </div>
+        <div class="nav-links">
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+            <a href="/ask_sofia"><i class="fas fa-robot"></i> Sofia AI</a>
+            <a href="/symptom_analysis"><i class="fas fa-stethoscope"></i> Symptom Check</a>
+            <a href="/ambulance_map"><i class="fas fa-ambulance"></i> Emergency</a>
+            <a href="/reminders"><i class="fas fa-bell"></i> Reminders</a>
+        </div>
+    </nav>
+
+    <!-- Quick Stats Bar -->
+    <div class="quick-stats">
+        <div class="stat-item">
+            <i class="fas fa-heartbeat"></i>
+            <div>
+                <span class="stat-value" id="heartRate">72</span>
+                <span class="stat-label">BPM</span>
+            </div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-burn"></i>
+            <div>
+                <span class="stat-value" id="calories">1,240</span>
+                <span class="stat-label">Calories</span>
+            </div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-moon"></i>
+            <div>
+                <span class="stat-value" id="sleepScore">82</span>
+                <span class="stat-label">Sleep Quality</span>
+            </div>
+        </div>
+        <div class="stat-item">
+            <i class="fas fa-brain"></i>
+            <div>
+                <span class="stat-value" id="stressLevel">3</span>
+                <span class="stat-label">Stress</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Row 1: Main Health Metrics -->
+        <div class="dashboard-row">
+            <!-- Wellness Score Card -->
+            <div class="dashboard-card main-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Overall Wellness</h3>
+                    <span class="last-updated">Updated just now</span>
+                </div>
+                <div class="wellness-circle">
+                    <div class="circle-progress" data-value="85">
+                        <span class="progress-value">85%</span>
+                    </div>
+                </div>
+                <div class="wellness-breakdown">
+                    <div class="breakdown-item">
+                        <span>Physical</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 80%"></div>
+                        </div>
+                        <span>80%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Mental</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                        <span>75%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Nutrition</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 90%"></div>
+                        </div>
+                        <span>90%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Goals Card -->
+            <div class="dashboard-card goals-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bullseye"></i> Daily Goals</h3>
+                    <span class="completion">4/6 Completed</span>
+                </div>
+                <div class="goals-list">
+                    <div class="goal-item completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Drink 2L Water</span>
+                        <span class="goal-progress">2.1L</span>
+                    </div>
+                    <div class="goal-item completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>7+ Hours Sleep</span>
+                        <span class="goal-progress">7.5h</span>
+                    </div>
+                    <div class="goal-item completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Morning Walk</span>
+                        <span class="goal-progress">✓ Done</span>
+                    </div>
+                    <div class="goal-item completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Meditation</span>
+                        <span class="goal-progress">10min</span>
+                    </div>
+                    <div class="goal-item pending">
+                        <i class="far fa-clock"></i>
+                        <span>Evening Exercise</span>
+                        <span class="goal-progress">Pending</span>
+                    </div>
+                    <div class="goal-item pending">
+                        <i class="far fa-clock"></i>
+                        <span>Healthy Dinner</span>
+                        <span class="goal-progress">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Charts and Activity -->
+        <div class="dashboard-row">
+            <!-- Activity Chart -->
+            <div class="dashboard-card chart-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-running"></i> Weekly Activity</h3>
+                    <div class="chart-legend">
+                        <span class="legend-item"><i class="fas fa-circle" style="color: #00eaff"></i> Steps</span>
+                        <span class="legend-item"><i class="fas fa-circle" style="color: #ff6b6b"></i> Calories</span>
+                    </div>
+                </div>
+                <canvas id="activityChart"></canvas>
+            </div>
+
+            <!-- Sleep Analysis -->
+            <div class="dashboard-card sleep-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-moon"></i> Sleep Analysis</h3>
+                    <span class="sleep-score">82% Quality</span>
+                </div>
+                <div class="sleep-stats">
+                    <div class="sleep-metric">
+                        <span class="metric-value">7h 30m</span>
+                        <span class="metric-label">Duration</span>
+                    </div>
+                    <div class="sleep-metric">
+                        <span class="metric-value">4</span>
+                        <span class="metric-label">Deep Cycles</span>
+                    </div>
+                    <div class="sleep-metric">
+                        <span class="metric-value">22:30</span>
+                        <span class="metric-label">Bed Time</span>
+                    </div>
+                </div>
+                <div class="sleep-phases">
+                    <div class="phase-bar">
+                        <div class="phase deep-sleep" style="width: 25%">
+                            <span>Deep</span>
+                        </div>
+                        <div class="phase rem-sleep" style="width: 20%">
+                            <span>REM</span>
+                        </div>
+                        <div class="phase light-sleep" style="width: 55%">
+                            <span>Light</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Health Metrics & AI Suggestions -->
+        <div class="dashboard-row">
+            <!-- Health Metrics Grid -->
+            <div class="dashboard-card metrics-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Health Metrics</h3>
+                    <span class="trend positive"><i class="fas fa-arrow-up"></i> +5%</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <i class="fas fa-walking"></i>
+                        <div class="metric-info">
+                            <span class="metric-value" id="stepsValue">8,542</span>
+                            <span class="metric-label">Steps Today</span>
+                            <div class="metric-progress">
+                                <div class="progress-fill" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <i class="fas fa-tint"></i>
+                        <div class="metric-info">
+                            <span class="metric-value" id="waterValue">2.1L</span>
+                            <span class="metric-label">Water Intake</span>
+                            <div class="metric-progress">
+                                <div class="progress-fill" style="width: 105%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <i class="fas fa-bed"></i>
+                        <div class="metric-info">
+                            <span class="metric-value" id="sleepValue">7.5h</span>
+                            <span class="metric-label">Sleep</span>
+                            <div class="metric-progress">
+                                <div class="progress-fill" style="width: 94%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <i class="fas fa-heart"></i>
+                        <div class="metric-info">
+                            <span class="metric-value" id="heartValue">72</span>
+                            <span class="metric-label">Heart Rate</span>
+                            <div class="metric-progress">
+                                <div class="progress-fill" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Health Suggestions -->
+            <div class="dashboard-card suggestions-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-robot"></i> Sofia's Suggestions</h3>
+                    <i class="fas fa-volume-up" onclick="speakSuggestions()"></i>
+                </div>
+                <div class="suggestions-list">
+                    <div class="suggestion-item">
+                        <i class="fas fa-tint suggestion-icon hydration"></i>
+                        <div class="suggestion-content">
+                            <h4>Stay Hydrated</h4>
+                            <p>You're doing great with water intake! Maintain 2-3L daily.</p>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <i class="fas fa-walking suggestion-icon exercise"></i>
+                        <div class="suggestion-content">
+                            <h4>Evening Walk</h4>
+                            <p>Take a 15-min walk after dinner to reach 10k steps.</p>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <i class="fas fa-apple-alt suggestion-icon nutrition"></i>
+                        <div class="suggestion-content">
+                            <h4>Balanced Dinner</h4>
+                            <p>Include protein and vegetables in your evening meal.</p>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <i class="fas fa-wind suggestion-icon stress"></i>
+                        <div class="suggestion-content">
+                            <h4>Stress Management</h4>
+                            <p>Try 5-min breathing exercises before bed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4: Recent Activity & Emergency -->
+        <div class="dashboard-row">
+            <!-- Recent Activity -->
+            <div class="dashboard-card activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <span class="view-all">View All</span>
+                </div>
+                <div class="activity-timeline">
+                    <div class="activity-item">
+                        <i class="fas fa-running activity-icon"></i>
+                        <div class="activity-content">
+                            <span class="activity-title">Morning Walk</span>
+                            <span class="activity-time">8:30 AM • 4,200 steps</span>
+                        </div>
+                        <span class="activity-duration">45 min</span>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fas fa-glass-whiskey activity-icon"></i>
+                        <div class="activity-content">
+                            <span class="activity-title">Water Intake</span>
+                            <span class="activity-time">10:15 AM • 500ml</span>
+                        </div>
+                        <span class="activity-duration">✓ Completed</span>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fas fa-apple-alt activity-icon"></i>
+                        <div class="activity-content">
+                            <span class="activity-title">Healthy Breakfast</span>
+                            <span class="activity-time">8:00 AM • Oatmeal & fruits</span>
+                        </div>
+                        <span class="activity-duration">✓ Logged</span>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fas fa-pills activity-icon"></i>
+                        <div class="activity-content">
+                            <span class="activity-title">Medication</span>
+                            <span class="activity-time">9:00 AM • Vitamin D</span>
+                        </div>
+                        <span class="activity-duration">✓ Taken</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Emergency -->
+            <div class="dashboard-card actions-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="actions-grid">
+                    <button class="action-btn primary" onclick="location.href='/symptom_analysis'">
+                        <i class="fas fa-stethoscope"></i>
+                        <span>Symptom Check</span>
+                    </button>
+                    <button class="action-btn secondary" onclick="location.href='/ask_sofia'">
+                        <i class="fas fa-robot"></i>
+                        <span>Ask Sofia</span>
+                    </button>
+                    <button class="action-btn warning" onclick="logHealthData()">
+                        <i class="fas fa-plus"></i>
+                        <span>Log Health</span>
+                    </button>
+                    <button class="action-btn danger" onclick="emergencySOS()">
+                        <i class="fas fa-ambulance"></i>
+                        <span>Emergency</span>
+                    </button>
+                </div>
+                
+                <!-- Emergency Quick Access -->
+                <div class="emergency-section">
+                    <h4><i class="fas fa-first-aid"></i> Emergency Quick Access</h4>
+                    <div class="emergency-buttons">
+                        <button class="emergency-btn" onclick="callAmbulance()">
+                            <i class="fas fa-ambulance"></i>
+                            Call 108
+                        </button>
+                        <button class="emergency-btn" onclick="location.href='/ambulance_map'">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Nearby Hospitals
+                        </button>
+                        <button class="emergency-btn" onclick="shareLocation()">
+                            <i class="fas fa-share-alt"></i>
+                            Share Location
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initDashboard();
+            startLiveUpdates();
+        });
+
+        function speakSuggestions() {
+            const suggestions = [
+                "Stay hydrated by drinking 2 to 3 liters of water daily",
+                "Take a 15 minute walk after dinner to reach your step goal",
+                "Include protein and vegetables in your evening meal",
+                "Practice 5 minute breathing exercises before bed for better sleep"
+            ];
+            
+            const speech = new SpeechSynthesisUtterance(suggestions.join('. '));
+            speech.rate = 0.9;
+            window.speechSynthesis.speak(speech);
+        }
+
+        function emergencySOS() {
+            if(confirm('🚨 Are you experiencing a medical emergency?')) {
+                window.location.href = '/ambulance_map';
+            }
+        }
+
+        function callAmbulance() {
+            if(confirm('Call emergency ambulance (108)?')) {
+                window.open('tel:108');
+            }
+        }
+
+        function shareLocation() {
+            if(navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(() => {
+                    alert('📍 Location ready to share with emergency contacts');
+                });
+            }
+        }
+
+        function logHealthData() {
+            // Open health logging modal or page
+            alert('Open health data logging form');
+        }
+    </script>
+</body>
+</html>

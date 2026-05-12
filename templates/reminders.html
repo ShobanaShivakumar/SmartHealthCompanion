@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Reminders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">💊 Medicine Reminders</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/ask_sofia">Ask Sofia</a>
+        </div>
+    </nav>
+
+    <div class="form-container glass-card">
+        <h2>Set Medicine Reminder</h2>
+        <form id="reminderForm">
+            <div class="form-group">
+                <input type="text" id="medicine" placeholder="Medicine name" required>
+            </div>
+            <div class="form-group">
+                <input type="time" id="time" required>
+            </div>
+            <button type="submit" class="btn">Set Reminder</button>
+        </form>
+    </div>
+
+    <div class="glass-card" style="margin: 20px;">
+        <h3>📋 Your Reminders</h3>
+        <div id="remindersList">
+            <!-- Reminders will appear here -->
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/reminders.js') }}"></script>
+</body>
+</html>

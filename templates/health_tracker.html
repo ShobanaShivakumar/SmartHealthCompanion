@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tracker - Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .tracker-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .tracker-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 234, 255, 0.2);
+        }
+        
+        .metric-input {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .metric-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        
+        .metric-display {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-shadow: 0 0 10px var(--accent-blue);
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        
+        .history-date {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+        }
+        
+        .history-value {
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="dashboard-container">
+        <div class="glass-card" style="text-align: center; margin-bottom: 30px;">
+            <h1><i class="fas fa-heartbeat"></i> Health Tracker</h1>
+            <p class="subtitle">Monitor your daily health metrics and track progress over time</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="tracker-grid">
+            <!-- Steps Tracker -->
+            <div class="tracker-card">
+                <h3><i class="fas fa-walking"></i> Steps Tracker</h3>
+                <div class="metric-input">
+                    <input type="number" id="stepsInput" placeholder="Enter steps" min="0" max="50000">
+                    <button class="btn" onclick="logSteps()">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+                <div class="metric-display">
+                    <div class="metric-value" id="stepsDisplay">0</div>
+                    <div class="metric-label">Steps Today</div>
+                    <div class="progress-bar" style="margin-top: 15px;">
+                        <div class="progress-fill" id="stepsProgress" style="width: 0%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;">
+                        Goal: 10,000 steps
+                    </div>
+                </div>
+            </div>
+
+            <!-- Water Intake -->
+            <div class="tracker-card">
+                <h3><i class="fas fa-tint"></i> Water Intake</h3>
+                <div class="metric-input">
+                    <input type="number" id="waterInput" placeholder="Liters" min="0" max="10" step="0.1">
+                    <button class="btn" onclick="logWater()">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+                <div class="metric-display">
+                    <div class="metric-value" id="waterDisplay">0L</div>
+                    <div class="metric-label">Water Today</div>
+                    <div class="progress-bar" style="margin-top: 15px;">
+                        <div class="progress-fill" id="waterProgress" style="width: 0%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;">
+                        Goal: 2.5 liters
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleep Tracker -->
+            <div class="tracker-card">
+                <h3><i class="fas fa-moon"></i> Sleep Tracker</h3>
+                <div class="metric-input">
+                    <input type="number" id="sleepInput" placeholder="Hours" min="0" max="24" step="0.5">
+                    <button class="btn" onclick="logSleep()">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+                <div class="metric-display">
+                    <div class="metric-value" id="sleepDisplay">0h</div>
+                    <div class="metric-label">Sleep Last Night</div>
+                    <div class="progress-bar" style="margin-top: 15px;">
+                        <div class="progress-fill" id="sleepProgress" style="width: 0%"></div>
+                    </div>
+                    <div style="font-size: 0.8em; color: var(--text-secondary); margin-top: 8px;">
+                        Goal: 8 hours
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="dashboard-row">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-chart-line"></i> Weekly Progress</h3>
+                <canvas id="progressChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="dashboard-row">
+            <div class="dashboard-card">
+                <h3><i class="fas fa-history"></i> Recent History</h3>
+                <div class="history-list" id="historyList">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <h3><i class="fas fa-trophy"></i> Achievements</h3>
+                <div id="achievementsList">
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="fas fa-star" style="font-size: 3em; margin-bottom: 15px; color: #ffd700;"></i>
+                        <p>Complete your daily goals to unlock achievements!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Health tracking data
+        let healthData = {
+            steps: 0,
+            water: 0,
+            sleep: 0,
+            history: []
+        };
+
+        // Load saved data
+        function loadHealthData() {
+            const saved = localStorage.getItem('healthData');
+            if (saved) {
+                healthData = JSON.parse(saved);
+                updateDisplays();
+            }
+        }
+
+        // Save data
+        function saveHealthData() {
+            localStorage.setItem('healthData', JSON.stringify(healthData));
+        }
+
+        // Update all displays
+        function updateDisplays() {
+            // Steps
+            document.getElementById('stepsDisplay').textContent = healthData.steps.toLocaleString();
+            document.getElementById('stepsProgress').style.width = Math.min((healthData.steps / 10000) * 100, 100) + '%';
+            
+            // Water
+            document.getElementById('waterDisplay').textContent = healthData.water + 'L';
+            document.getElementById('waterProgress').style.width = Math.min((healthData.water / 2.5) * 100, 100) + '%';
+            
+            // Sleep
+            document.getElementById('sleepDisplay').textContent = healthData.sleep + 'h';
+            document.getElementById('sleepProgress').style.width = Math.min((healthData.sleep / 8) * 100, 100) + '%';
+            
+            updateHistory();
+            updateChart();
+            checkAchievements();
+        }
+
+        // Log functions
+        function logSteps() {
+            const steps = parseInt(document.getElementById('stepsInput').value);
+            if (steps && steps > 0) {
+                healthData.steps = steps;
+                addToHistory('steps', steps);
+                saveHealthData();
+                updateDisplays();
+                document.getElementById('stepsInput').value = '';
+                showNotification('Steps logged successfully! 🏃');
+            }
+        }
+
+        function logWater() {
+            const water = parseFloat(document.getElementById('waterInput').value);
+            if (water && water > 0) {
+                healthData.water = water;
+                addToHistory('water', water);
+                saveHealthData();
+                updateDisplays();
+                document.getElementById('waterInput').value = '';
+                showNotification('Water intake logged! 💧');
+            }
+        }
+
+        function logSleep() {
+            const sleep = parseFloat(document.getElementById('sleepInput').value);
+            if (sleep && sleep > 0) {
+                healthData.sleep = sleep;
+                addToHistory('sleep', sleep);
+                saveHealthData();
+                updateDisplays();
+                document.getElementById('sleepInput').value = '';
+                showNotification('Sleep duration logged! 😴');
+            }
+        }
+
+        function addToHistory(type, value) {
+            const entry = {
+                type: type,
+                value: value,
+                timestamp: new Date().toLocaleString(),
+                date: new Date().toISOString().split('T')[0]
+            };
+            healthData.history.unshift(entry);
+            // Keep only last 50 entries
+            healthData.history = healthData.history.slice(0, 50);
+        }
+
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            healthData.history.slice(0, 10).forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                let icon = '📊';
+                let unit = '';
+                if (entry.type === 'steps') {
+                    icon = '🏃';
+                    unit = ' steps';
+                } else if (entry.type === 'water') {
+                    icon = '💧';
+                    unit = 'L';
+                } else if (entry.type === 'sleep') {
+                    icon = '😴';
+                    unit = 'h';
+                }
+                
+                item.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600;">${icon} ${entry.value}${unit}</div>
+                        <div class="history-date">${entry.timestamp}</div>
+                    </div>
+                    <div class="history-value">${entry.type}</div>
+                `;
+                historyList.appendChild(item);
+            });
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            // Sample data - in real app, this would come from healthData.history
+            const data = {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Steps (thousands)',
+                        data: [8, 12, 7, 15, 10, 14, 9],
+                        borderColor: '#00eaff',
+                        backgroundColor: 'rgba(0, 234, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Sleep (hours)',
+                        data: [7, 6.5, 8, 7.5, 6, 9, 8.5],
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            };
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Weekly Health Trends',
+                            color: '#00eaff'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkAchievements() {
+            const achievements = [
+                { id: 'steps_10k', name: 'Marathon Walker', desc: 'Reach 10,000 steps in a day', unlocked: healthData.steps >= 10000 },
+                { id: 'water_2l', name: 'Hydration Master', desc: 'Drink 2L of water daily', unlocked: healthData.water >= 2 },
+                { id: 'sleep_8h', name: 'Well Rested', desc: 'Get 8 hours of sleep', unlocked: healthData.sleep >= 8 }
+            ];
+            
+            const achievementsList = document.getElementById('achievementsList');
+            achievementsList.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const achievementEl = document.createElement('div');
+                achievementEl.className = 'history-item';
+                achievementEl.style.background = achievement.unlocked ? 
+                    'rgba(76, 175, 80, 0.2)' : 'rgba(255,255,255,0.05)';
+                achievementEl.style.borderLeftColor = achievement.unlocked ? '#4caf50' : '#666';
+                
+                achievementEl.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600; color: ${achievement.unlocked ? '#4caf50' : '#b8d1ff'}">
+                            ${achievement.unlocked ? '🏆 ' : '🔒 '}${achievement.name}
+                        </div>
+                        <div class="history-date">${achievement.desc}</div>
+                    </div>
+                    <div style="color: ${achievement.unlocked ? '#4caf50' : '#666'}">
+                        ${achievement.unlocked ? 'UNLOCKED' : 'LOCKED'}
+                    </div>
+                `;
+                achievementsList.appendChild(achievementEl);
+            });
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--accent-blue);
+                color: black;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,234,255,0.3);
+                z-index: 1000;
+                font-weight: 600;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Mobile menu function
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHealthData();
+            console.log('Health Tracker loaded');
+        });
+    </script>
+</body>
+</html>

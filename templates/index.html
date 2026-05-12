@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- INCLUDING THE NAVBAR -->
+    {% include 'navbar.html' %}
+
+    <section class="hero">
+        <h1>Your AI Health Companion 💙</h1>
+        <p>Track your health, get AI-powered insights, and emergency support with Sofia - your personal health assistant</p>
+        <div class="btn-group">
+            <a href="/dashboard" class="btn">Get Started</a>
+            <a href="/ask_sofia" class="btn btn-secondary">Talk to Sofia</a>
+        </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <div class="glass-card stat-card">
+            <h3>❤️ Health Tracking</h3>
+            <p>Monitor sleep, water, steps, mood</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>🤖 Sofia AI</h3>
+            <p>Voice + Text health assistant</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>🩺 Symptom Analysis</h3>
+            <p>AI-powered health insights</p>
+        </div>
+        <div class="glass-card stat-card">
+            <h3>🚑 Emergency Support</h3>
+            <p>Ambulance & hospital locator</p>
+        </div>
+    </div>
+</body>
+</html>

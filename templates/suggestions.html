@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-lightbulb me-2"></i>Personalized Suggestions
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-outline-primary" onclick="refreshSuggestions()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        {% if suggestions %}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-magic me-2"></i>AI-Powered Health Suggestions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="suggestions-list">
+                    {% for suggestion in suggestions %}
+                    <div class="suggestion-item mb-3 p-3 border rounded">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ suggestion }}</h6>
+                                <small class="text-muted">Based on your recent health data</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i>Track
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                <h5>No Suggestions Available</h5>
+                <p class="text-muted">Log more health data to receive personalized suggestions from Sofia AI.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Log Health Data
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Health Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item">
+                        <i class="fas fa-bed text-primary me-2"></i>
+                        <strong>Sleep Quality</strong>
+                        <small class="d-block text-muted">Maintain consistent sleep and wake times</small>
+                    </div>
+                    <div class="list-group-item">
+                        <i class="fas fa-tint text-info me-2"></i>
+                        <strong>Hydration</strong>
+                        <small class="d-block text-muted">Start your day with a glass of water</small>
+                    </div>
+                    <div class="list-group-item">
+                        <i class="fas fa-walking text-success me-2"></i>
+                        <strong>Activity</strong>
+                        <small class="d-block text-muted">Take short walking breaks every hour</small>
+                    </div>
+                    <div class="list-group-item">
+                        <i class="fas fa-apple-alt text-warning me-2"></i>
+                        <strong>Nutrition</strong>
+                        <small class="d-block text-muted">Include colorful vegetables in every meal</small>
+                    </div>
+                    <div class="list-group-item">
+                        <i class="fas fa-brain text-secondary me-2"></i>
+                        <strong>Mental Health</strong>
+                        <small class="d-block text-muted">Practice 5 minutes of deep breathing daily</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-body text-center">
+                <i class="fas fa-robot fa-2x text-primary mb-3"></i>
+                <h6>Need More Help?</h6>
+                <p class="text-muted small">Ask Sofia AI for personalized health advice</p>
+                <a href="{{ url_for('ask_sofia') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-comments me-1"></i>Chat with Sofia
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Tracking -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Goal Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="progress-circle" data-percent="75">
+                            <span class="progress-value">75%</span>
+                        </div>
+                        <h6 class="mt-2">Sleep Goal</h6>
+                        <small class="text-muted">7+ hours/night</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="progress-circle" data-percent="60">
+                            <span class="progress-value">60%</span>
+                        </div>
+                        <h6 class="mt-2">Water Goal</h6>
+                        <small class="text-muted">2L daily</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="progress-circle" data-percent="45">
+                            <span class="progress-value">45%</span>
+                        </div>
+                        <h6 class="mt-2">Steps Goal</h6>
+                        <small class="text-muted">10k steps</small>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="progress-circle" data-percent="80">
+                            <span class="progress-value">80%</span>
+                        </div>
+                        <h6 class="mt-2">Exercise Goal</h6>
+                        <small class="text-muted">30 min/day</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshSuggestions() {
+    // Simulate refreshing suggestions
+    location.reload();
+}
+
+// Simple progress circles
+document.addEventListener('DOMContentLoaded', function() {
+    const circles = document.querySelectorAll('.progress-circle');
+    circles.forEach(circle => {
+        const percent = circle.getAttribute('data-percent');
+        circle.style.background = `conic-gradient(#4361ee ${percent}%, #e9ecef ${percent}% 100%)`;
+    });
+});
+</script>
+
+<style>
+.progress-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.progress-value {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.suggestion-item {
+    transition: all 0.3s;
+}
+
+.suggestion-item:hover {
+    background-color: #f8f9fa;
+    border-color: #4361ee;
+}
+</style>
+{% endblock %}

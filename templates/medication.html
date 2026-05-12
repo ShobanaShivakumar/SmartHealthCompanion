@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medication Tracker - Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .medication-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .medication-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .medication-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .medication-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .medication-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-blue);
+            transition: 0.3s;
+        }
+        
+        .medication-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .medication-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .medication-name {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 1.1em;
+        }
+        
+        .medication-details {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+        
+        .medication-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .take-btn {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .skip-btn {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .upcoming-medications {
+            margin-top: 25px;
+        }
+        
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .schedule-item.due {
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+            animation: pulse 2s infinite;
+        }
+        
+        .schedule-time {
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="dashboard-container">
+        <div class="glass-card" style="text-align: center; margin-bottom: 30px;">
+            <h1><i class="fas fa-pills"></i> Medication Tracker</h1>
+            <p class="subtitle">Manage your medications, set reminders, and track adherence</p>
+        </div>
+
+        <div class="medication-grid">
+            <!-- Add Medication Form -->
+            <div class="medication-card">
+                <h3><i class="fas fa-plus-circle"></i> Add New Medication</h3>
+                <form class="medication-form" id="medicationForm">
+                    <div class="form-group">
+                        <label>Medication Name</label>
+                        <input type="text" id="medName" placeholder="e.g., Metformin, Vitamin D" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dosage</label>
+                            <input type="text" id="medDosage" placeholder="e.g., 500mg, 1 tablet" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Frequency</label>
+                            <select id="medFrequency" required>
+                                <option value="">Select frequency</option>
+                                <option value="once">Once daily</option>
+                                <option value="twice">Twice daily</option>
+                                <option value="thrice">Three times daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="as_needed">As needed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" id="medStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" id="medTime" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Instructions (Optional)</label>
+                        <textarea id="medInstructions" placeholder="Take with food, avoid alcohol, etc." rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> Add Medication
+                    </button>
+                </form>
+            </div>
+
+            <!-- Medication List -->
+            <div class="medication-card">
+                <h3><i class="fas fa-list"></i> Your Medications</h3>
+                <div class="medication-list" id="medicationList">
+                    <!-- Medications will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Medications -->
+        <div class="medication-card upcoming-medications">
+            <h3><i class="fas fa-clock"></i> Upcoming Medications</h3>
+            <div id="upcomingList">
+                <!-- Upcoming medications will be shown here -->
+            </div>
+        </div>
+
+        <!-- Medication History -->
+        <div class="medication-card">
+            <h3><i class="fas fa-history"></i> Medication History</h3>
+            <div id="medicationHistory">
+                <!-- History will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Medication data
+        let medications = [];
+        let medicationHistory = [];
+
+        // Load medications from localStorage
+        function loadMedications() {
+            const savedMeds = localStorage.getItem('medications');
+            const savedHistory = localStorage.getItem('medicationHistory');
+            
+            if (savedMeds) medications = JSON.parse(savedMeds);
+            if (savedHistory) medicationHistory = JSON.parse(savedHistory);
+            
+            updateMedicationList();
+            updateUpcomingMedications();
+            updateMedicationHistory();
+        }
+
+        // Save medications to localStorage
+        function saveMedications() {
+            localStorage.setItem('medications', JSON.stringify(medications));
+            localStorage.setItem('medicationHistory', JSON.stringify(medicationHistory));
+        }
+
+        // Add new medication
+        document.getElementById('medicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newMed = {
+                id: Date.now().toString(),
+                name: document.getElementById('medName').value,
+                dosage: document.getElementById('medDosage').value,
+                frequency: document.getElementById('medFrequency').value,
+                time: document.getElementById('medTime').value,
+                startDate: document.getElementById('medStartDate').value,
+                instructions: document.getElementById('medInstructions').value,
+                active: true,
+                createdAt: new Date().toISOString()
+            };
+            
+            medications.push(newMed);
+            saveMedications();
+            updateMedicationList();
+            updateUpcomingMedications();
+            
+            // Reset form
+            this.reset();
+            showNotification('Medication added successfully! 💊');
+        });
+
+        // Update medication list
+        function updateMedicationList() {
+            const list = document.getElementById('medicationList');
+            list.innerHTML = '';
+            
+            if (medications.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-pills" style="font-size: 3em; margin-bottom: 15px;"></i>
+                        <p>No medications added yet. Add your first medication above.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            medications.forEach(med => {
+                const medElement = document.createElement('div');
+                medElement.className = 'medication-item';
+                medElement.innerHTML = `
+                    <div class="medication-header">
+                        <div class="medication-name">${med.name}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.8em;">
+                            ${med.active ? 'Active' : 'Inactive'}
+                        </div>
+                    </div>
+                    <div class="medication-details">
+                        <div><strong>Dosage:</strong> ${med.dosage}</div>
+                        <div><strong>Frequency:</strong> ${getFrequencyText(med.frequency)}</div>
+                        <div><strong>Time:</strong> ${formatTime(med.time)}</div>
+                        ${med.instructions ? `<div><strong>Instructions:</strong> ${med.instructions}</div>` : ''}
+                    </div>
+                    <div class="medication-actions">
+                        <button class="action-btn take-btn" onclick="takeMedication('${med.id}')">
+                            <i class="fas fa-check"></i> Taken
+                        </button>
+                        <button class="action-btn skip-btn" onclick="skipMedication('${med.id}')">
+                            <i class="fas fa-times"></i> Skip
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteMedication('${med.id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                list.appendChild(medElement);
+            });
+        }
+
+        // Update upcoming medications
+        function updateUpcomingMedications() {
+            const upcomingList = document.getElementById('upcomingList');
+            upcomingList.innerHTML = '';
+            
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            medications.filter(med => med.active).forEach(med => {
+                const [hours, minutes] = med.time.split(':').map(Number);
+                const medTime = hours * 60 + minutes;
+                
+                const scheduleItem = document.createElement('div');
+                scheduleItem.className = `schedule-item ${currentTime >= medTime - 30 && currentTime <= medTime + 30 ? 'due' : ''}`;
+                
+                scheduleItem.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600;">${med.name}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.9em;">
+                            ${med.dosage} • ${getFrequencyText(med.frequency)}
+                        </div>
+                    </div>
+                    <div class="schedule-time">${formatTime(med.time)}</div>
+                `;
+                
+                upcomingList.appendChild(scheduleItem);
+            });
+            
+            if (upcomingList.children.length === 0) {
+                upcomingList.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="fas fa-clock" style="font-size: 2em; margin-bottom: 10px;"></i>
+                        <p>No upcoming medications</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Update medication history
+        function updateMedicationHistory() {
+            const historyElement = document.getElementById('medicationHistory');
+            historyElement.innerHTML = '';
+            
+            const recentHistory = medicationHistory.slice(-10).reverse();
+            
+            if (recentHistory.length === 0) {
+                historyElement.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="fas fa-history" style="font-size: 2em; margin-bottom: 10px;"></i>
+                        <p>No medication history yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            recentHistory.forEach(entry => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.style.borderLeftColor = entry.action === 'taken' ? '#4caf50' : '#ff9800';
+                
+                historyItem.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600;">${entry.medicationName}</div>
+                        <div class="history-date">${new Date(entry.timestamp).toLocaleString()}</div>
+                    </div>
+                    <div class="history-value" style="color: ${entry.action === 'taken' ? '#4caf50' : '#ff9800'}">
+                        ${entry.action === 'taken' ? 'TAKEN' : 'SKIPPED'}
+                    </div>
+                `;
+                
+                historyElement.appendChild(historyItem);
+            });
+        }
+
+        // Medication actions
+        function takeMedication(medId) {
+            const med = medications.find(m => m.id === medId);
+            if (med) {
+                medicationHistory.push({
+                    medicationId: medId,
+                    medicationName: med.name,
+                    action: 'taken',
+                    timestamp: new Date().toISOString()
+                });
+                saveMedications();
+                updateMedicationHistory();
+                showNotification(`${med.name} marked as taken! ✅`);
+            }
+        }
+
+        function skipMedication(medId) {
+            const med = medications.find(m => m.id === medId);
+            if (med) {
+                medicationHistory.push({
+                    medicationId: medId,
+                    medicationName: med.name,
+                    action: 'skipped',
+                    timestamp: new Date().toISOString()
+                });
+                saveMedications();
+                updateMedicationHistory();
+                showNotification(`${med.name} marked as skipped! ⚠️`);
+            }
+        }
+
+        function deleteMedication(medId) {
+            if (confirm('Are you sure you want to delete this medication?')) {
+                medications = medications.filter(m => m.id !== medId);
+                saveMedications();
+                updateMedicationList();
+                updateUpcomingMedications();
+                showNotification('Medication deleted! 🗑️');
+            }
+        }
+
+        // Helper functions
+        function getFrequencyText(frequency) {
+            const frequencyMap = {
+                'once': 'Once daily',
+                'twice': 'Twice daily',
+                'thrice': 'Three times daily',
+                'weekly': 'Weekly',
+                'as_needed': 'As needed'
+            };
+            return frequencyMap[frequency] || frequency;
+        }
+
+        function formatTime(timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const period = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours % 12 || 12;
+            return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--accent-blue);
+                color: black;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,234,255,0.3);
+                z-index: 1000;
+                font-weight: 600;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Set today's date as default for start date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('medStartDate').value = today;
+            
+            loadMedications();
+            console.log('Medication Tracker loaded');
+            
+            // Check for due medications every minute
+            setInterval(updateUpcomingMedications, 60000);
+        });
+    </script>
+</body>
+</html>

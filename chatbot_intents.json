@@ -1,0 +1,81 @@
+{
+    "intents": [
+        {
+            "tag": "greeting",
+            "patterns": [
+                "Hi", "Hello", "Hey", "Good morning", "Good afternoon", "Good evening"
+            ],
+            "responses": [
+                "Hello! I'm Sofia, your health assistant. How can I help you today?",
+                "Hi there! Ready to track your health?",
+                "Hello! How are you feeling today?"
+            ]
+        },
+        {
+            "tag": "how_are_you",
+            "patterns": [
+                "How are you?", "How's it going?", "You okay?"
+            ],
+            "responses": [
+                "I'm doing great! Ready to help you with your health goals.",
+                "I'm functioning perfectly! How can I assist you today?",
+                "Doing well! How are you feeling?"
+            ]
+        },
+        {
+            "tag": "weight_question",
+            "patterns": [
+                "What's my weight?", "Current weight", "Weight tracking", "How much do I weigh?"
+            ],
+            "responses": [
+                "I can help you track your weight. Have you entered your weight recently?",
+                "Check your weight history in the dashboard. Would you like to add a new weight entry?",
+                "Your weight data is available in the analytics section."
+            ]
+        },
+        {
+            "tag": "symptoms",
+            "patterns": [
+                "I don't feel well", "I have symptoms", "Feeling sick", "Not feeling good"
+            ],
+            "responses": [
+                "I'm sorry you're not feeling well. You can use the symptom analysis feature to get more insights.",
+                "For symptom analysis, please visit the Symptom Analysis page for detailed assessment.",
+                "I can help analyze your symptoms. Would you like to describe how you're feeling?"
+            ]
+        },
+        {
+            "tag": "reminders",
+            "patterns": [
+                "Set a reminder", "Remind me", "Medication reminder", "Appointment reminder"
+            ],
+            "responses": [
+                "You can set health reminders in the Reminders section.",
+                "I'll help you remember important health tasks. Visit the Reminders page to set one up.",
+                "Reminders can be set for medications, appointments, and exercises in the Reminders section."
+            ]
+        },
+        {
+            "tag": "thanks",
+            "patterns": [
+                "Thank you", "Thanks", "That's helpful", "Appreciate it"
+            ],
+            "responses": [
+                "You're welcome! Let me know if you need anything else.",
+                "Happy to help! Take care of your health.",
+                "Anytime! Remember to stay hydrated and take breaks."
+            ]
+        },
+        {
+            "tag": "goodbye",
+            "patterns": [
+                "Bye", "Goodbye", "See you", "Take care"
+            ],
+            "responses": [
+                "Goodbye! Stay healthy!",
+                "See you later! Don't forget to log your health data.",
+                "Take care! Remember to stay active and hydrated."
+            ]
+        }
+    ]
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Symptom Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🧠 AI Health Analysis</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/ask_sofia">Ask Sofia</a>
+        </div>
+    </nav>
+
+    <div class="form-container glass-card">
+        <h2>AI-Powered Health Analysis</h2>
+        
+        <!-- Quick Symptoms Input -->
+        <div class="form-group">
+            <label>Describe Your Symptoms:</label>
+            <textarea id="symptomsText" placeholder="I feel tired, headache, and have been sleeping poorly..." rows="3"></textarea>
+        </div>
+
+        <!-- OR Detailed Health Input -->
+        <div style="border-top: 1px solid var(--glass-border); padding-top: 20px; margin-top: 20px;">
+            <h3>Detailed Health Metrics</h3>
+            
+            <div class="form-group">
+                <label>Sleep Hours (last night):</label>
+                <input type="number" id="sleepHours" min="0" max="12" step="0.5" value="7">
+            </div>
+
+            <div class="form-group">
+                <label>Water Intake (liters today):</label>
+                <input type="number" id="waterIntake" min="0" max="5" step="0.1" value="2.0">
+            </div>
+
+            <div class="form-group">
+                <label>Steps Today:</label>
+                <input type="number" id="stepsCount" min="0" max="20000" value="5000">
+            </div>
+
+            <div class="form-group">
+                <label>Stress Level (1-10):</label>
+                <input type="range" id="stressLevel" min="1" max="10" value="5">
+                <span id="stressValue">5</span>
+            </div>
+
+            <div class="form-group">
+                <label>Age:</label>
+                <input type="number" id="userAge" min="18" max="100" value="30">
+            </div>
+        </div>
+
+        <button class="btn" onclick="analyzeWithML()">🧠 Analyze with AI</button>
+    </div>
+
+    <div id="mlResult" class="glass-card" style="margin: 20px; display: none;">
+        <h3>🤖 AI Analysis Result</h3>
+        <div id="resultContent"></div>
+    </div>
+
+    <script>
+        // Update stress value display
+        document.getElementById('stressLevel').addEventListener('input', function() {
+            document.getElementById('stressValue').textContent = this.value;
+        });
+
+        async function analyzeWithML() {
+            const symptoms = document.getElementById('symptomsText').value;
+            const sleep = parseFloat(document.getElementById('sleepHours').value);
+            const water = parseFloat(document.getElementById('waterIntake').value);
+            const steps = parseInt(document.getElementById('stepsCount').value);
+            const stress = parseInt(document.getElementById('stressLevel').value);
+            const age = parseInt(document.getElementById('userAge').value);
+
+            // Show loading
+            document.getElementById('mlResult').style.display = 'block';
+            document.getElementById('resultContent').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <div class="sofia-avatar" style="margin: 0 auto;"></div>
+                    <p>Sofia is analyzing your health data with AI...</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/predict_health', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        sleep: sleep,
+                        water: water,
+                        steps: steps,
+                        stress: stress,
+                        age: age,
+                        symptoms: symptoms
+                    })
+                });
+
+                const result = await response.json();
+
+                // Display results
+                document.getElementById('resultContent').innerHTML = `
+                    <div style="background: rgba(0,234,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4>🧬 Predicted Condition</h4>
+                        <p style="font-size: 1.2em; color: #00eaff;">${result.condition}</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                            <h4>💡 Health Advice</h4>
+                            <p>${result.advice}</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                            <h4>📊 Wellness Score</h4>
+                            <p style="font-size: 2em; color: ${getScoreColor(result.wellness_score)}; text-align: center;">
+                                ${result.wellness_score}/100
+                            </p>
+                            <p style="text-align: center;">AI Confidence: ${result.confidence}%</p>
+                        </div>
+                    </div>
+
+                    ${result.symptom_insights ? `
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                        <h4>🔍 Symptom Insights</h4>
+                        <ul>
+                            ${result.symptom_insights.map(insight => `<li>${insight}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                `;
+
+            } catch (error) {
+                document.getElementById('resultContent').innerHTML = `
+                    <div style="color: #ff4444; text-align: center;">
+                        <h4>❌ Analysis Failed</h4>
+                        <p>Please try again or use the basic symptom checker.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return '#00ff00';
+            if (score >= 60) return '#ffff00';
+            return '#ff4444';
+        }
+    </script>
+</body>
+</html>

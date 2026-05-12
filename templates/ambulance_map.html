@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Support - Smart Health Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .map-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hospital-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .hospital-card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hospital-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,234,255,0.3);
+            background: rgba(255,255,255,0.15);
+        }
+        
+        .hospital-name {
+            color: #00eaff;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hospital-info {
+            color: #e8f1ff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .emergency-section {
+            background: rgba(255, 68, 68, 0.1);
+            border: 2px solid #ff4444;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .contact-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 25px 15px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        
+        .contact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,234,255,0.2);
+        }
+        
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .loading-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00eaff;
+            animation: loadingBounce 1.4s infinite ease-in-out;
+        }
+        
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0s; }
+        
+        @keyframes loadingBounce {
+            0%, 80%, 100% { 
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% { 
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+     {% include 'navbar.html' %}
+    <nav class="navbar">
+        <div class="nav-brand">🚑 Emergency Support</div>
+        <div class="nav-links">
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="/ask_sofia"><i class="fas fa-robot"></i> Ask Sofia</a>
+            <a href="/symptom_analysis"><i class="fas fa-stethoscope"></i> Symptom Check</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Emergency Quick Actions -->
+        <div class="glass-card" style="text-align: center;">
+            <h1 style="color: #00eaff; margin-bottom: 10px;">
+                <i class="fas fa-ambulance"></i> Emergency Medical Assistance
+            </h1>
+            <p style="color: #b8d1ff; font-size: 1.1em; margin-bottom: 25px;">
+                Immediate help and nearby medical facilities. Your safety is our priority.
+            </p>
+            
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px;">
+                <button class="btn" onclick="callEmergency('108')" style="background: #ff4444; padding: 15px 25px;">
+                    <i class="fas fa-ambulance"></i> Call Ambulance (108)
+                </button>
+                <button class="btn" onclick="callEmergency('112')" style="background: #ff6b6b; padding: 15px 25px;">
+                    <i class="fas fa-phone-alt"></i> Emergency (112)
+                </button>
+                <button class="btn btn-secondary" onclick="findNearbyHospitals()" style="padding: 15px 25px;">
+                    <i class="fas fa-hospital"></i> Find Nearby Hospitals
+                </button>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="glass-card">
+            <h2 style="color: #00eaff; margin-bottom: 20px; text-align: center;">
+                <i class="fas fa-phone-emergency"></i> Emergency Contacts
+            </h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <i class="fas fa-ambulance" style="font-size: 3em; color: #ff4444; margin-bottom: 15px;"></i>
+                    <h3 style="color: #ff4444; margin-bottom: 10px;">Ambulance</h3>
+                    <p style="font-size: 1.5em; font-weight: bold; color: #ff4444;">108</p>
+                    <p style="color: #b8d1ff; font-size: 0.9em; margin-top: 5px;">24/7 Emergency Medical Service</p>
+                </div>
+                
+                <div class="contact-card">
+                    <i class="fas fa-phone-emergency" style="font-size: 3em; color: #ff6b6b; margin-bottom: 15px;"></i>
+                    <h3 style="color: #ff6b6b; margin-bottom: 10px;">Emergency</h3>
+                    <p style="font-size: 1.5em; font-weight: bold; color: #ff6b6b;">112</p>
+                    <p style="color: #b8d1ff; font-size: 0.9em; margin-top: 5px;">Pan-India Emergency Number</p>
+                </div>
+                
+                <div class="contact-card">
+                    <i class="fas fa-shield-alt" style="font-size: 3em; color: #4caf50; margin-bottom: 15px;"></i>
+                    <h3 style="color: #4caf50; margin-bottom: 10px;">Police</h3>
+                    <p style="font-size: 1.5em; font-weight: bold; color: #4caf50;">100</p>
+                    <p style="color: #b8d1ff; font-size: 0.9em; margin-top: 5px;">Police Emergency Response</p>
+                </div>
+                
+                <div class="contact-card">
+                    <i class="fas fa-fire-extinguisher" style="font-size: 3em; color: #ff9800; margin-bottom: 15px;"></i>
+                    <h3 style="color: #ff9800; margin-bottom: 10px;">Fire</h3>
+                    <p style="font-size: 1.5em; font-weight: bold; color: #ff9800;">101</p>
+                    <p style="color: #b8d1ff; font-size: 0.9em; margin-top: 5px;">Fire & Rescue Services</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospital Locator Section - REDUCED SIZE -->
+        <div class="map-container">
+            <i class="fas fa-map-marked-alt" style="font-size: 3em; margin-bottom: 15px;"></i>
+            <h3 style="margin-bottom: 10px;">Hospital & Emergency Services Locator</h3>
+            <p style="margin-bottom: 20px; font-size: 1em;">
+                Find the nearest medical facilities and emergency services
+            </p>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn" onclick="openGoogleMaps()" style="background: white; color: #4285f4; padding: 10px 20px; font-size: 0.9em;">
+                    <i class="fab fa-google"></i> Google Maps
+                </button>
+                <button class="btn" onclick="openMapsApp()" style="background: #00eaff; color: black; padding: 10px 20px; font-size: 0.9em;">
+                    <i class="fas fa-map-pin"></i> Maps App
+                </button>
+                <button class="btn btn-secondary" onclick="getUserLocation()" style="padding: 10px 20px; font-size: 0.9em;">
+                    <i class="fas fa-location-arrow"></i> My Location
+                </button>
+            </div>
+            
+            <div class="loading-dots" id="locationLoading" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <p id="locationStatus" style="margin-top: 15px; font-size: 0.85em;"></p>
+        </div>
+
+        <!-- Hospital Directory -->
+        <div class="glass-card">
+            <h2 style="color: #00eaff; margin-bottom: 25px; text-align: center;">
+                <i class="fas fa-hospital-alt"></i> Major Hospitals Directory
+            </h2>
+            
+            <div class="hospital-list">
+                <!-- Apollo Hospitals -->
+                <div class="hospital-card">
+                    <div class="hospital-name">
+                        <i class="fas fa-hospital"></i> Apollo Hospitals
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-phone"></i> 044-2829 3333
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-map-marker-alt"></i> 21, Greams Lane, Off Greams Road, Chennai
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-star"></i> Multi-specialty • Emergency • ICU
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn action-btn" onclick="callHospital('04428293333')">
+                            <i class="fas fa-phone"></i> Call
+                        </button>
+                        <button class="btn btn-secondary action-btn" onclick="openDirections('Apollo Hospitals Chennai')">
+                            <i class="fas fa-directions"></i> Directions
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Fortis Malar Hospital -->
+                <div class="hospital-card">
+                    <div class="hospital-name">
+                        <i class="fas fa-hospital"></i> Fortis Malar Hospital
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-phone"></i> 044-4289 2222
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-map-marker-alt"></i> 52, Gandhi Nagar, Adyar, Chennai
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-star"></i> Cardiology • Neurology • Emergency
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn action-btn" onclick="callHospital('04442892222')">
+                            <i class="fas fa-phone"></i> Call
+                        </button>
+                        <button class="btn btn-secondary action-btn" onclick="openDirections('Fortis Malar Hospital Chennai')">
+                            <i class="fas fa-directions"></i> Directions
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- MIOT International -->
+                <div class="hospital-card">
+                    <div class="hospital-name">
+                        <i class="fas fa-hospital"></i> MIOT International
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-phone"></i> 044-4200 2288
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-map-marker-alt"></i> Mount Poonamallee Road, Manapakkam, Chennai
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-star"></i> Orthopedics • Surgery • Emergency
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn action-btn" onclick="callHospital('04442002288')">
+                            <i class="fas fa-phone"></i> Call
+                        </button>
+                        <button class="btn btn-secondary action-btn" onclick="openDirections('MIOT International Chennai')">
+                            <i class="fas fa-directions"></i> Directions
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Global Hospitals -->
+                <div class="hospital-card">
+                    <div class="hospital-name">
+                        <i class="fas fa-hospital"></i> Global Hospitals
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-phone"></i> 044-3989 8989
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-map-marker-alt"></i> Cheran Nagar, Perumbakkam, Chennai
+                    </div>
+                    <div class="hospital-info">
+                        <i class="fas fa-star"></i> Multi-organ Transplant • Emergency
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn action-btn" onclick="callHospital('04439898989')">
+                            <i class="fas fa-phone"></i> Call
+                        </button>
+                        <button class="btn btn-secondary action-btn" onclick="openDirections('Global Hospitals Chennai')">
+                            <i class="fas fa-directions"></i> Directions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Instructions -->
+        <div class="emergency-section">
+            <h2 style="color: #ff4444; margin-bottom: 20px; text-align: center;">
+                <i class="fas fa-exclamation-triangle"></i> Emergency Instructions
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; text-align: left;">
+                <div>
+                    <h4 style="color: #ff4444; margin-bottom: 10px;">🚨 For Heart Attack</h4>
+                    <ul style="color: white; padding-left: 20px;">
+                        <li>Call ambulance immediately</li>
+                        <li>Chew aspirin if available</li>
+                        <li>Stay calm and sit down</li>
+                        <li>Loosen tight clothing</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: #ff4444; margin-bottom: 10px;">🚨 For Stroke</h4>
+                    <ul style="color: white; padding-left: 20px;">
+                        <li>Note time symptoms started</li>
+                        <li>Call emergency immediately</li>
+                        <li>Keep person comfortable</li>
+                        <li>Do not give food or drink</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color: #ff4444; margin-bottom: 10px;">🚨 For Breathing Issues</h4>
+                    <ul style="color: white; padding-left: 20px;">
+                        <li>Call emergency immediately</li>
+                        <li>Help person sit upright</li>
+                        <li>Loosen clothing around neck</li>
+                        <li>Stay calm and reassure</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Emergency contact functions
+        function callEmergency(number) {
+            if (confirm(`🚨 Call emergency number ${number}? This will dial the number.`)) {
+                window.open(`tel:${number}`);
+            }
+        }
+
+        function callHospital(phoneNumber) {
+            const hospitalName = event.target.closest('.hospital-card').querySelector('.hospital-name').textContent;
+            if (confirm(`Call ${hospitalName} at ${phoneNumber}?`)) {
+                window.open(`tel:${phoneNumber}`);
+            }
+        }
+
+        function openDirections(hospitalName) {
+            // Open Google Maps with directions to the hospital
+            const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hospitalName)}&travelmode=driving`;
+            window.open(mapsUrl, '_blank');
+        }
+
+        function openGoogleMaps() {
+            // Open Google Maps with hospital search
+            window.open('https://www.google.com/maps/search/hospitals+near+me', '_blank');
+        }
+
+        function openMapsApp() {
+            // Try to open native maps app
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                window.open('geo:0,0?q=hospitals', '_blank');
+            } else {
+                openGoogleMaps();
+            }
+        }
+
+        function findNearbyHospitals() {
+            if (navigator.geolocation) {
+                document.getElementById('locationLoading').style.display = 'flex';
+                document.getElementById('locationStatus').textContent = 'Finding your location...';
+                document.getElementById('locationStatus').style.color = '#00eaff';
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        document.getElementById('locationLoading').style.display = 'none';
+                        document.getElementById('locationStatus').textContent = '✅ Location found! Opening maps...';
+                        document.getElementById('locationStatus').style.color = '#4caf50';
+                        
+                        // Open Google Maps with nearby hospitals search
+                        const mapsUrl = `https://www.google.com/maps/search/hospitals/@${lat},${lng},14z`;
+                        window.open(mapsUrl, '_blank');
+                    },
+                    (error) => {
+                        document.getElementById('locationLoading').style.display = 'none';
+                        document.getElementById('locationStatus').textContent = '❌ Could not get location. Opening general map...';
+                        document.getElementById('locationStatus').style.color = '#ff4444';
+                        
+                        openGoogleMaps();
+                    }
+                );
+            } else {
+                openGoogleMaps();
+            }
+        }
+
+        function getUserLocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+            
+            const statusElement = document.getElementById('locationStatus');
+            statusElement.textContent = 'Getting your location...';
+            statusElement.style.color = '#00eaff';
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    statusElement.textContent = `📍 Location: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                    statusElement.style.color = '#4caf50';
+                    
+                    // Show success message
+                    setTimeout(() => {
+                        alert('✅ Location found! You can now use "Find Nearby Hospitals" for accurate results.');
+                    }, 500);
+                },
+                (error) => {
+                    let errorMessage = 'Unable to get your location. ';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage += 'Please allow location access in your browser settings.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage += 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage += 'Location request timed out.';
+                            break;
+                        default:
+                            errorMessage += 'An unknown error occurred.';
+                    }
+                    
+                    statusElement.textContent = '❌ ' + errorMessage;
+                    statusElement.style.color = '#ff4444';
+                }
+            );
+        }
+
+        // Add some interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚑 Emergency page loaded successfully');
+            
+            // Add click animations to hospital cards
+            const hospitalCards = document.querySelectorAll('.hospital-card');
+            hospitalCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('button')) {
+                        this.style.transform = 'scale(0.98)';
+                        setTimeout(() => {
+                            this.style.transform = '';
+                        }, 150);
+                    }
+                });
+            });
+        });
+
+        // Emergency voice guidance
+        function speakEmergencyGuidance() {
+            if ('speechSynthesis' in window) {
+                const speech = new SpeechSynthesisUtterance(
+                    "Emergency assistance is available. Call 108 for ambulance, 112 for general emergency. Stay calm and describe your location clearly."
+                );
+                speech.rate = 0.9;
+                speech.pitch = 1;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+    </script>
+</body>
+</html>
